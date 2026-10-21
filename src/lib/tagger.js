@@ -110,7 +110,16 @@ export function getKeywordTags(text, existing) {
     "new", "use", "using", "into", "over", "more", "best", "free", "than", "today", "start", "learn",
     "developer", "developers", "frontend", "web", "https", "http", "www", "com", "org", "net", "ru",
     "post", "archive", "tags", "links", "media", "channel", "public_channel", "watch", "utm", "source",
-    "campaign", "content", "medium", "html", "css", "js", "telegram", "live", "sync"
+    "campaign", "content", "medium", "html", "css", "js", "telegram", "live", "sync", "ab_channel", "fbclid", "youtu",
+    "для", "без", "при", "как", "что", "это", "или", "если", "все", "всё", "вместо", "где", "теперь",
+    "под", "через", "более", "какие", "кого", "между", "базе", "всего", "его", "оно", "они", "уже",
+    "еще", "так", "над", "про", "после", "когда", "чтобы", "только", "просто", "может", "могут",
+    "можно", "нужно", "очень", "даже", "сейчас", "здесь", "там", "кто", "чем", "тем", "этих",
+    "этого", "этой", "этом", "этот", "эта", "эти", "свой", "свои", "своих", "наш", "ваш", "мой",
+    "твой", "сам", "быть", "был", "была", "были", "будет", "будут", "есть", "нет", "новый", "новая",
+    "новые", "новых", "работы", "работа", "почему", "важно", "источник", "постов", "канал", "видео",
+    "фото", "запуск", "полностью", "решений", "разработки", "данных", "задач", "доступ", "генерации",
+    "моделей", "модели", "модель", "инструмент", "обновление"
   ]);
 
   const used = new Set(existing);
@@ -122,7 +131,8 @@ export function getKeywordTags(text, existing) {
     if (/^\d+$/.test(word)) continue;
     if (/^[a-z0-9]{8,}$/.test(word)) continue;
     if (/^\d+[a-z0-9_-]*$/.test(word)) continue;
-    if (/^[a-z0-9_-]{1,3}$/.test(word)) continue;
+    if (/^[\p{L}\p{N}_-]{1,3}$/u.test(word)) continue;
+    if (/[\u0400-\u04FF]/.test(word)) continue;
     const tag = sanitizeTag(word);
     if (!tag || used.has(tag)) continue;
     counts.set(tag, (counts.get(tag) || 0) + 1);

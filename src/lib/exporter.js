@@ -143,6 +143,32 @@ export async function exportVaultToWebsite(config) {
   // Sort posts by date descending
   posts.sort((a, b) => new Date(b.date) - new Date(a.date));
 
+  const noisyTags = new Set([
+    "telegram-import", "live-sync", "dump-channel", "post", "archive",
+    "ab_channel", "fbclid", "youtu", "utm_source", "utm_medium", "utm_campaign",
+    "для", "без", "при", "как", "что", "это", "или", "если", "все", "всё",
+    "вместо", "где", "теперь", "под", "через", "более", "какие", "кого",
+    "между", "базе", "всего"
+  ]);
+
+  for (const post of posts) {
+    if (Array.isArray(post.tags)) {
+      post.tags = post.tags.filter(t => {
+        const lower = String(t || "").trim().toLowerCase();
+        if (!lower || noisyTags.has(lower)) return false;
+        if (/[\u0400-\u04FF]/.test(lower)) return false;
+        return true;
+      });
+    }
+  }
+
+  // Keep latest 300 posts (slider max is 250) + any older featured synth/modular posts
+  const pinnedTags = new Set(["modularsynth", "eurorack", "vcvrack", "modulargenesis", "modular-genesis"]);
+  const recentIds = new Set(posts.slice(0, 300).map(p => p.id));
+  const exportedPosts = posts.filter(
+    p => recentIds.has(p.id) || (Array.isArray(p.tags) && p.tags.some(t => pinnedTags.has(String(t).toLowerCase())))
+  );
+
   const targetDir = path.resolve(config.websitePath, "public/data");
   const targetFile = path.join(targetDir, "posts.json");
 
@@ -164,7 +190,7 @@ export async function exportVaultToWebsite(config) {
   } catch {}
 
   // Re-attach existing translations to exported posts
-  for (const post of posts) {
+  for (const post of exportedPosts) {
     if (existingTranslations.has(post.id)) {
       const trans = existingTranslations.get(post.id);
       if (trans.title_en) post.title_en = trans.title_en;
@@ -174,8 +200,8 @@ export async function exportVaultToWebsite(config) {
 
   try {
     await fs.mkdir(targetDir, { recursive: true });
-    await fs.writeFile(targetFile, JSON.stringify({ posts }, null, 2), "utf8");
-    log(`Successfully exported ${posts.length} posts to ${targetFile}`);
+    await fs.writeFile(targetFile, JSON.stringify({ posts: exportedPosts }, null, 2), "utf8");
+    log(`Successfully exported ${exportedPosts.length} posts to ${targetFile}`);
   } catch (err) {
     log(`Failed to write exported JSON to ${targetFile}: ${err.message}`);
   }
