@@ -146,6 +146,32 @@ export async function exportVaultToWebsite(config) {
   const targetDir = path.resolve(config.websitePath, "public/data");
   const targetFile = path.join(targetDir, "posts.json");
 
+  // Preserve existing English translations so they are never lost on vault re-export
+  const existingTranslations = new Map();
+  try {
+    const existingContent = await fs.readFile(targetFile, "utf8");
+    const existingData = JSON.parse(existingContent);
+    if (existingData && Array.isArray(existingData.posts)) {
+      for (const p of existingData.posts) {
+        if (p.id && (p.title_en || p.content_en)) {
+          existingTranslations.set(p.id, {
+            title_en: p.title_en,
+            content_en: p.content_en
+          });
+        }
+      }
+    }
+  } catch {}
+
+  // Re-attach existing translations to exported posts
+  for (const post of posts) {
+    if (existingTranslations.has(post.id)) {
+      const trans = existingTranslations.get(post.id);
+      if (trans.title_en) post.title_en = trans.title_en;
+      if (trans.content_en) post.content_en = trans.content_en;
+    }
+  }
+
   try {
     await fs.mkdir(targetDir, { recursive: true });
     await fs.writeFile(targetFile, JSON.stringify({ posts }, null, 2), "utf8");

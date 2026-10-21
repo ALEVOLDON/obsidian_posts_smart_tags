@@ -10,6 +10,7 @@ video_files/
 
 # Generated notes and local vault content
 /posts/
+*.log
 
 # OS/editor noise
 Thumbs.db

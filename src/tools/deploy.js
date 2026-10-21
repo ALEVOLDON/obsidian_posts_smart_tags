@@ -37,6 +37,20 @@ async function main() {
     console.log("\n📦 Step 2/3: Exporting Obsidian vault to posts.json...");
     await exportVaultToWebsite(config);
 
+    // Auto-translate top posts to English if translate script exists in website repo
+    const translateScript = path.join(config.websitePath, "scripts", "translate_posts.py");
+    if (fs.existsSync(translateScript)) {
+      console.log("\n🌐 Auto-translating recent posts for bilingual portfolio...");
+      try {
+        execSync(`python "${translateScript}" --count 50`, {
+          cwd: config.websitePath,
+          stdio: "inherit"
+        });
+      } catch (e) {
+        console.warn("⚠️ Translation step warning:", e.message);
+      }
+    }
+
     console.log("🚀 Step 3/3: Deploying posts.json and media to the live website...");
     const result = deployWebsiteBatch(config);
 
