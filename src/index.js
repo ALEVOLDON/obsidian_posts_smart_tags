@@ -97,6 +97,22 @@ async function runDailyDeploy(config) {
     const { exportVaultToWebsite } = await import("./lib/exporter.js");
     await exportVaultToWebsite(config);
 
+    // Auto-translate top posts to English if translate script exists in website repo
+    const translateScript = path.join(config.websitePath, "scripts", "translate_posts.py");
+    const { existsSync } = await import("node:fs");
+    if (existsSync(translateScript)) {
+      log("[DailyDeploy] 🌐 Auto-translating recent posts for bilingual portfolio...");
+      try {
+        const { execSync } = await import("node:child_process");
+        execSync(`python "${translateScript}" --count 50`, {
+          cwd: config.websitePath,
+          stdio: "inherit"
+        });
+      } catch (e) {
+        log(`[DailyDeploy] ⚠️ Translation step warning: ${e.message}`);
+      }
+    }
+
     const result = deployWebsiteBatch(config);
     if (result.pushed) {
       log("[DailyDeploy] ✅ Daily batch pushed to GitHub; Vercel redeploy started!");
