@@ -124,6 +124,19 @@ export async function exportVaultToWebsite(config) {
 
       const title = parsed.metadata.title || `Post ${parsed.metadata.id}`;
       const body = dedupeLeadingHeadings(parsed.body, title);
+      const cleanedContent = stripHeadingMatchingTitle(body, title);
+
+      // Skip dummy/empty posts (no real body text, no media, and no links)
+      const textWithoutMeta = cleanedContent
+        .replace(/##\s+(Media|Links|Tags)[\s\S]*/i, "")
+        .replace(/#\S+/g, "")
+        .trim();
+      const hasMedia = /!\[.*?\]\(.*?\)/.test(cleanedContent) || /\[(photo|video|audio|image|document)\]/i.test(cleanedContent);
+      const hasLinks = /https?:\/\//i.test(cleanedContent);
+
+      if (!textWithoutMeta && !hasMedia && !hasLinks) {
+        continue;
+      }
 
       posts.push({
         id: parsed.metadata.id,
@@ -133,7 +146,7 @@ export async function exportVaultToWebsite(config) {
         telegram_chat_id: parsed.metadata.telegram_chat_id || "",
         telegram_message_id: parsed.metadata.telegram_message_id || parsed.metadata.id,
         tags: parsed.metadata.tags || [],
-        content: stripHeadingMatchingTitle(body, title),
+        content: cleanedContent,
       });
     } catch (err) {
       log(`Error parsing file ${path.basename(filePath)}: ${err.message}`);
