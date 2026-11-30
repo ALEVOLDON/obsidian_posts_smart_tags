@@ -51,6 +51,20 @@ async function main() {
       }
     }
 
+    // Sync Telegram media (images, video, audio) to Cloudflare R2 if script exists
+    const r2SyncScript = path.join(config.websitePath, "scripts", "sync_media_r2.py");
+    if (fs.existsSync(r2SyncScript)) {
+      console.log("\n☁️ Syncing Telegram media to Cloudflare R2...");
+      try {
+        execSync(`python "${r2SyncScript}"`, {
+          cwd: config.websitePath,
+          stdio: "inherit"
+        });
+      } catch (e) {
+        console.warn("⚠️ R2 media sync warning:", e.message);
+      }
+    }
+
     console.log("🚀 Step 3/3: Deploying posts.json and media to the live website...");
     const result = deployWebsiteBatch(config);
 
