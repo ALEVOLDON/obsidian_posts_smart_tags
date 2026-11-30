@@ -192,10 +192,11 @@ export async function exportVaultToWebsite(config) {
     const existingData = JSON.parse(existingContent);
     if (existingData && Array.isArray(existingData.posts)) {
       for (const p of existingData.posts) {
-        if (p.id && (p.title_en || p.content_en)) {
+        if (p.id && (p.title_en || p.content_en || p.audio_en)) {
           existingTranslations.set(p.id, {
             title_en: p.title_en,
-            content_en: p.content_en
+            content_en: p.content_en,
+            audio_en: p.audio_en
           });
         }
       }
@@ -208,6 +209,7 @@ export async function exportVaultToWebsite(config) {
       const trans = existingTranslations.get(post.id);
       if (trans.title_en) post.title_en = trans.title_en;
       if (trans.content_en) post.content_en = trans.content_en;
+      if (trans.audio_en) post.audio_en = trans.audio_en;
     }
   }
 

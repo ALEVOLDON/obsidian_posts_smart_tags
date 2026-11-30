@@ -51,6 +51,20 @@ async function main() {
       }
     }
 
+    // Generate lively English TTS audio versions for new audio posts (Gemini TTS)
+    const enAudioScript = path.join(config.websitePath, "scripts", "generate_en_audio.py");
+    if (fs.existsSync(enAudioScript)) {
+      console.log("\n🎙️ Generating English audio versions via Gemini TTS...");
+      try {
+        execSync(`python "${enAudioScript}"`, {
+          cwd: config.websitePath,
+          stdio: "inherit"
+        });
+      } catch (e) {
+        console.warn("⚠️ English audio generation warning:", e.message);
+      }
+    }
+
     // Sync Telegram media (images, video, audio) to Cloudflare R2 if script exists
     const r2SyncScript = path.join(config.websitePath, "scripts", "sync_media_r2.py");
     if (fs.existsSync(r2SyncScript)) {
